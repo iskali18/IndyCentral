@@ -55,6 +55,7 @@ export interface ParsedEntry {
 export interface FormattedDate {
   topLine: string; // month abbreviation, all-caps, e.g. "SEP" — "" when Display Dates overrides
   bottomLine: string; // day / day-range, e.g. "26", "23–NOV 1"
+  weekday?: string; // e.g. "SUN" — single-day events only
 }
 
 // A single displayable event row. Every event uses this exact same shape —
