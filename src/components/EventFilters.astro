@@ -9,7 +9,7 @@ import { CANONICAL_CATEGORIES } from "../lib/types";
     <label for="category-select" class="sr-only">Filter events by category</label>
     <select id="category-select" class="filter-control">
       <option value="All">All categories</option>
-      {CANONICAL_CATEGORIES.map((c) => (
+      {CANONICAL_CATEGORIES.filter((c) => c !== "Fall & Halloween").map((c) => (
         <option value={c}>{c}</option>
       ))}
     </select>
