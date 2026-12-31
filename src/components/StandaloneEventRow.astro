@@ -25,7 +25,7 @@ const metaParts = [
   data-closed={item.closedDates.join(",")}
   data-free={item.isFree ? "yes" : "no"}
 >
-  <DateBlock topLine={item.date.topLine} bottomLine={item.date.bottomLine} />
+  <DateBlock topLine={item.date.topLine} bottomLine={item.date.bottomLine} weekday={item.date.weekday} />
   <div class="event-body">
     <h3 class="event-title">{item.title}</h3>
     {metaParts.length > 0 && (
