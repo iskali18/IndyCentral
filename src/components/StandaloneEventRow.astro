@@ -7,9 +7,9 @@ interface Props {
 }
 const { item } = Astro.props;
 // Same card as the events on zionsvilleindiana.com: a small colored line with
-// the date and time, a serif title, then the venue in gray. Long text is cut
-// off with "…" so every card is the same size. The event's own page shows it
-// in full.
+// the date and time, a serif title, the start of the description, then the
+// venue in gray. Long text is cut off with "…" so every card is the same size.
+// The event's own page shows it in full.
 const date = [item.date.weekday && `${item.date.weekday},`, item.date.topLine, item.date.bottomLine]
   .filter(Boolean)
   .join(" ")
@@ -27,6 +27,7 @@ const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).
 >
   <p class="event-when">{when}</p>
   <h3 class="event-title"><a href={`/calendar/${item.slug}/`}>{item.title}</a></h3>
+  {item.description && <p class="event-desc">{item.description}</p>}
   {venue && <p class="event-venue">{venue}</p>}
   <div class="event-chips">
     <CategoryChips categories={item.categories} free={item.isFree} />
@@ -99,12 +100,25 @@ const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).
     outline-offset: 2px;
   }
 
-  .event-venue {
+  .event-desc {
     font-size: 0.95rem;
     font-weight: 500;
     line-height: 1.45;
-    color: var(--text-muted);
+    color: var(--text-dim);
     margin-top: 0.3rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .event-venue {
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
