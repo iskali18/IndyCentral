@@ -1,0 +1,80 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const places = (await getCollection("places")).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title)
+);
+---
+<BaseLayout title="Places | IndyCentral" description="Places">
+  <section class="places-page">
+    <div class="container">
+      <h1>Places</h1>
+      <ul class="places-list" role="list">
+        {places.map((place) => (
+          <li>
+            <a class="place-card" href={`/places/${place.id}/`}>
+              <h2>{place.data.title}</h2>
+              <p>{place.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .places-page {
+    padding: 4.5rem 0 5rem;
+  }
+
+  .places-page h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin-bottom: 2rem;
+  }
+
+  .places-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .place-card {
+    display: block;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: border-color 0.15s ease;
+  }
+
+  .place-card:hover {
+    border-color: var(--accent);
+  }
+
+  .place-card h2 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 0.5rem;
+  }
+
+  .place-card p {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 600px) {
+    .places-page {
+      padding: 3rem 0 4rem;
+    }
+  }
+</style>
