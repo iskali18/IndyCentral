@@ -34,7 +34,7 @@ const metaParts = [
           <>
             {i > 0 && " · "}
             {part.href ? (
-              <a class="venue-link" href={part.href} target="_blank" rel="noopener noreferrer">{part.text}</a>
+              <a class="venue-link" href={part.href} {...(part.href.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{part.text}</a>
             ) : (
               part.text
             )}{part.suffix}

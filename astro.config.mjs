@@ -1,6 +1,13 @@
+import { readdirSync } from "node:fs";
 import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
+
+// The sitemap can't see guide pages on its own because they render on demand,
+// so they're listed from their Markdown files.
+const placePages = readdirSync("src/content/places")
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => `https://indycentral.com/places/${file.replace(/\.md$/, "")}/`);
 
 export default defineConfig({
   site: "https://indycentral.com",
@@ -17,5 +24,5 @@ export default defineConfig({
       expiration: 1800,
     },
   }),
-  integrations: [sitemap()],
+  integrations: [sitemap({ customPages: placePages })],
 });

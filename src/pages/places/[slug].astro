@@ -1,0 +1,229 @@
+---
+import { getEntry, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import DateBlock from "../../components/DateBlock.astro";
+import { getEventsData } from "../../lib/events";
+
+const place = await getEntry("places", Astro.params.slug!);
+if (!place) return new Response("Not found", { status: 404 });
+
+const { title, description, lastUpdated, address, website } = place.data;
+const { Content } = await render(place);
+
+// Events at this venue already link to this guide (see lib/events.ts), so
+// that link is what picks them out here.
+const { flatSorted } = await getEventsData();
+const events = flatSorted.filter((item) =>
+  item.venueParts.some((part) => part.href === `/places/${place.id}/`)
+);
+
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${title}, ${address}`)}`;
+const updatedLabel = lastUpdated.toLocaleDateString("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+---
+<BaseLayout title={`${title} | IndyCentral`} description={description}>
+  <article class="guide">
+    <div class="container guide-container">
+      <h1>{title}</h1>
+      <p class="guide-updated">Last updated {updatedLabel}</p>
+
+      <dl class="guide-facts">
+        <div>
+          <dt>Address</dt>
+          <dd><a href={mapUrl} target="_blank" rel="noopener noreferrer">{address}</a></dd>
+        </div>
+        {website && (
+          <div>
+            <dt>Website</dt>
+            <dd>
+              <a href={website} target="_blank" rel="noopener noreferrer">
+                {new URL(website).hostname.replace(/^www\./, "")}
+              </a>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div class="guide-body">
+        <Content />
+      </div>
+
+      {events.length > 0 && (
+        <section class="guide-events">
+          <h2>Upcoming events</h2>
+          <ul role="list">
+            {events.map((item) => (
+              <li>
+                <DateBlock topLine={item.date.topLine} bottomLine={item.date.bottomLine} />
+                <div>
+                  <h3>
+                    {item.officialUrl ? (
+                      <a href={item.officialUrl} target="_blank" rel="noopener noreferrer">{item.title}</a>
+                    ) : (
+                      item.title
+                    )}
+                  </h3>
+                  <p>{[item.recurrence, item.timeLabel].filter(Boolean).join(" · ")}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .guide {
+    padding: 4.5rem 0 5rem;
+  }
+
+  .guide-container {
+    max-width: 820px;
+  }
+
+  .guide h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin-bottom: 0.75rem;
+  }
+
+  .guide-updated {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 1.75rem;
+  }
+
+  .guide-facts {
+    display: grid;
+    gap: 0.6rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+  }
+
+  .guide-facts div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.75rem;
+  }
+
+  .guide-facts dt {
+    font-weight: 700;
+  }
+
+  .guide-facts a,
+  .guide-events a,
+  .guide-body :global(a) {
+    color: var(--accent);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 2px;
+  }
+
+  .guide-facts a:hover,
+  .guide-events a:hover,
+  .guide-body :global(a:hover) {
+    text-decoration: underline;
+    color: var(--accent-dim);
+  }
+
+  .guide-body {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--text-dim);
+  }
+
+  .guide-body :global(h2),
+  .guide-events h2 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    margin: 2.5rem 0 0.75rem;
+  }
+
+  .guide-body :global(h3) {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+    margin: 1.75rem 0 0.5rem;
+  }
+
+  .guide-body :global(p),
+  .guide-body :global(ul),
+  .guide-body :global(ol) {
+    margin-bottom: 1rem;
+  }
+
+  .guide-body :global(ul),
+  .guide-body :global(ol) {
+    padding-left: 1.4rem;
+  }
+
+  .guide-body :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+    margin-top: 1.75rem;
+  }
+
+  /* An italic line directly under a photo is its caption. */
+  .guide-body :global(img + em) {
+    display: block;
+    margin: 0.6rem 0 1.75rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .guide-events ul {
+    list-style: none;
+  }
+
+  .guide-events li {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 1.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-events li:last-child {
+    border-bottom: none;
+  }
+
+  .guide-events h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .guide-events p {
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 600px) {
+    .guide {
+      padding: 3rem 0 4rem;
+    }
+
+    .guide-events li {
+      grid-template-columns: 64px 1fr;
+      gap: 0.85rem;
+    }
+  }
+</style>

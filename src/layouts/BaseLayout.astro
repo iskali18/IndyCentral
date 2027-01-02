@@ -9,6 +9,7 @@ interface Props {
 
 const { title, description, structuredData } = Astro.props;
 const year = new Date().getFullYear();
+const path = Astro.url.pathname;
 ---
 <!doctype html>
 <html lang="en">
@@ -42,6 +43,10 @@ const year = new Date().getFullYear();
       <a href="/" class="site-logo">
         <img src="/logo.webp" alt="IndyCentral" width="84" height="44" />
       </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/" aria-current={path === "/" ? "page" : undefined}>Calendar</a>
+        <a href="/places/" aria-current={path.startsWith("/places/") ? "page" : undefined}>Places</a>
+      </nav>
     </div>
   </header>
 

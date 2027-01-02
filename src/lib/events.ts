@@ -1,3 +1,4 @@
+import { getCollection } from "astro:content";
 import { fetchCalendarEvents } from "./googleCalendar";
 import { runPipeline } from "./eventParser";
 import type { DisplayItem, MonthGroup } from "./types";
@@ -25,5 +26,14 @@ export async function getEventsData(): Promise<EventsData> {
   }
 
   const { monthGroups, flatSorted } = runPipeline(entries);
+
+  // A venue with a place guide links to the guide instead of a map.
+  const guides = new Map(
+    (await getCollection("places")).map((p) => [p.data.venueMatch, `/places/${p.id}/`])
+  );
+  for (const part of flatSorted.flatMap((item) => item.venueParts)) {
+    part.href = guides.get(part.text) ?? part.href;
+  }
+
   return { ok: true, monthGroups, flatSorted };
 }
