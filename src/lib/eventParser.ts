@@ -61,7 +61,8 @@ function normalizeCalendarDescription(raw: string): string {
   // Block-level boundaries -> real newlines.
   s = s.replace(/<br\s*\/?>/gi, "\n");
   s = s.replace(/<\/(p|div|li)>/gi, "\n");
-  s = s.replace(/<(p|div|li|ul|ol)[^>]*>/gi, "");
+  s = s.replace(/<li\b[^>]*>/gi, "\n- "); // a bulleted list made in Google Calendar
+  s = s.replace(/<(p|div|ul|ol)[^>]*>/gi, "");
   // Links -> just the URL (covers "Official URL:" and any other link;
   // auto-linkified text and the href are identical in the normal case).
   s = s.replace(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>.*?<\/a>/gi, "$1");

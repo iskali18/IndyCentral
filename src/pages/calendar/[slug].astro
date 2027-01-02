@@ -6,6 +6,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryChips from "../../components/CategoryChips.astro";
 import EditorialImage from "../../components/EditorialImage.astro";
 import { editorialImages } from "../../lib/editorialImages";
+import { descriptionBlocks, descriptionOpening } from "../../lib/description";
 import { getEventsData } from "../../lib/events";
 
 const data = await getEventsData();
@@ -47,7 +48,7 @@ const structuredData = {
 ---
 <BaseLayout
   title={`${item.title} | IndyCentral`}
-  description={item.description || item.title}
+  description={descriptionOpening(item.description) || item.title}
   structuredData={structuredData}
 >
   <article class="event-page">
@@ -85,7 +86,20 @@ const structuredData = {
         <EditorialImage src={img.src} alt={img.alt} caption={img.caption} position={img.position} />
       ))}
 
-      {item.description && <p class="event-desc">{item.description}</p>}
+      {item.description && (
+        <div class="event-desc">
+          {descriptionBlocks(item.description).map((block) =>
+            block.kind === "paragraph" ? (
+              <p>{block.text}</p>
+            ) : (
+              <>
+                {block.heading && <h2>{block.heading}</h2>}
+                <ul>{block.items.map((text) => <li>{text}</li>)}</ul>
+              </>
+            )
+          )}
+        </div>
+      )}
       {item.seriesName && (
         <p class="event-series"><span class="badge series-badge">Series</span> {item.seriesName}</p>
       )}
@@ -162,7 +176,29 @@ const structuredData = {
     font-size: 1.15rem;
     line-height: 1.75;
     color: var(--text-dim);
-    white-space: pre-line;
+  }
+
+  .event-desc p,
+  .event-desc ul {
+    margin-bottom: 1rem;
+  }
+
+  .event-desc h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--text);
+    margin: 1.75rem 0 0.6rem;
+  }
+
+  .event-desc ul {
+    padding-left: 1.3rem;
+    line-height: 1.6;
+  }
+
+  .event-desc li {
+    margin-bottom: 0.25rem;
   }
 
   .event-series {
