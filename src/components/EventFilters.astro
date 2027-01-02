@@ -120,18 +120,6 @@ import { CANONICAL_CATEGORIES } from "../lib/types";
 
       row.hidden = !(matchesCategory && matchesDate);
     });
-
-    // Editorial images sit directly above the event they introduce, so
-    // each one follows that event: if the event is filtered out, its
-    // image goes with it (otherwise images pile up with nothing between).
-    document.querySelectorAll<HTMLElement>(".editorial-slot").forEach((slot) => {
-      let next = slot.nextElementSibling as HTMLElement | null;
-      // Skip past any other images stacked before the same event.
-      while (next && !next.classList.contains("event-row")) {
-        next = next.nextElementSibling as HTMLElement | null;
-      }
-      slot.hidden = next ? next.hidden : false;
-    });
   }
 
   categorySelect?.addEventListener("change", applyFilters);
