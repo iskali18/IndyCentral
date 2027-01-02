@@ -6,6 +6,8 @@ const MONTHS_BADGE = [
   "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
 ];
 
+const WEEKDAYS_BADGE = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
 const MONTHS_LONG = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -34,8 +36,9 @@ function sameDay(a: YMD, b: YMD): boolean {
 /**
  * The date badge: pure dates only, nothing else. Always a two-line split —
  * start month on top, day (or day range, with the end month appended only
- * when the range crosses months) on the bottom. No weekday, no recurrence,
- * no schedule notes — those live in the metadata line instead.
+ * when the range crosses months) on the bottom. Single-day events also get
+ * their weekday, shown under the date. No recurrence, no schedule notes —
+ * those live in the metadata line instead.
  *
  * displayDatesOverride is a rare escape hatch for when the Calendar's own
  * start/end wouldn't display correctly on its own — it renders as a single
@@ -55,7 +58,8 @@ export function computeBadgeDate(
   const topLine = MONTHS_BADGE[start.m - 1];
 
   if (sameDay(start, end)) {
-    return { topLine, bottomLine: String(start.d) };
+    const weekday = WEEKDAYS_BADGE[new Date(Date.UTC(start.y, start.m - 1, start.d)).getUTCDay()];
+    return { topLine, bottomLine: String(start.d), weekday };
   }
   if (sameMonth(start, end)) {
     return { topLine, bottomLine: `${start.d}\u2013${end.d}` };

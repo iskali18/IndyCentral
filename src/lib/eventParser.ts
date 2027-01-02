@@ -61,7 +61,8 @@ function normalizeCalendarDescription(raw: string): string {
   // Block-level boundaries -> real newlines.
   s = s.replace(/<br\s*\/?>/gi, "\n");
   s = s.replace(/<\/(p|div|li)>/gi, "\n");
-  s = s.replace(/<(p|div|li|ul|ol)[^>]*>/gi, "");
+  s = s.replace(/<li\b[^>]*>/gi, "\n- "); // a bulleted list made in Google Calendar
+  s = s.replace(/<(p|div|ul|ol)[^>]*>/gi, "");
   // Links -> just the URL (covers "Official URL:" and any other link;
   // auto-linkified text and the href are identical in the normal case).
   s = s.replace(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>.*?<\/a>/gi, "$1");
@@ -258,6 +259,7 @@ interface FullEntry {
   title: string;
   description: string;
   location: string;
+  address?: string;
   venueParts: { text: string; href?: string; suffix?: string }[];
   categories: Category[];
   officialUrl?: string;
@@ -324,6 +326,20 @@ function resolveVenueParts(
   return names.map((name) => ({ text: name, href: VENUE_MAP_LINKS[name] || undefined }));
 }
 
+// "Día de Reyes (Three Kings Day)" on 2027-01-02 -> "dia-de-reyes-three-kings-day-2027-01-02".
+// The start date is always included because titles repeat (a Candlelight
+// show, First Friday), and it keeps an address from changing when another
+// event with the same title is added.
+function eventSlug(title: string, startISO: string): string {
+  const name = title
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f\u00ad'\u2019]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${name}-${startISO.split("T")[0]}`;
+}
+
 export function runPipeline(rawEntries: RawCalEvent[]): PipelineResult {
   // ── Parse metadata + validate categories ─────────────────────────────────
   const parsed: FullEntry[] = rawEntries.map((raw) => {
@@ -347,6 +363,11 @@ export function runPipeline(rawEntries: RawCalEvent[]): PipelineResult {
       title: raw.summary || "Untitled event",
       description: cleanedDescription,
       location: simplifiedVenue,
+      // A "Venue:" line can name several venues, so the Location's address
+      // is only used without one.
+      address: meta.Venue
+        ? undefined
+        : (raw.location || "").split(",").slice(1).join(",").replace(/,\s*USA$/, "").trim() || undefined,
       venueParts,
       categories,
       officialUrl: meta["Official URL"] || undefined,
@@ -420,9 +441,11 @@ export function runPipeline(rawEntries: RawCalEvent[]): PipelineResult {
   const displayItems: DisplayItem[] = withDates.map((e) => ({
     kind: "standalone",
     id: e.id,
+    slug: eventSlug(e.title, e.startISO),
     title: e.title,
     description: e.description,
     location: e.location,
+    address: e.address,
     venueParts: e.venueParts,
     seriesName: e.seriesDisplay,
     categories: e.categories,

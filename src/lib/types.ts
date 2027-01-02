@@ -55,6 +55,7 @@ export interface ParsedEntry {
 export interface FormattedDate {
   topLine: string; // month abbreviation, all-caps, e.g. "SEP" — "" when Display Dates overrides
   bottomLine: string; // day / day-range, e.g. "26", "23–NOV 1"
+  weekday?: string; // e.g. "SUN" — single-day events only
 }
 
 // A single displayable event row. Every event uses this exact same shape —
@@ -63,9 +64,11 @@ export interface FormattedDate {
 export interface StandaloneItem {
   kind: "standalone";
   id: string;
+  slug: string; // the event page's address: /calendar/<slug>/
   title: string;
   description: string;
   location: string;
+  address?: string; // the Location after the venue name, when there is one
   venueParts: { text: string; href?: string; suffix?: string }[]; // one or more venues (multi-venue events join several); suffix is plain text after the name, e.g. ", Fishers"
   seriesName?: string; // e.g. "Indianapolis Symphony Orchestra Film Series", if this is one leg of a series
   categories: Category[];
