@@ -1,20 +1,18 @@
 ---
-import CategoryChips from "./CategoryChips.astro";
 import type { StandaloneItem } from "../lib/types";
 
 interface Props {
   item: StandaloneItem;
 }
 const { item } = Astro.props;
-// Same card as the events on zionsvilleindiana.com: a small colored line with
-// the date and time, a serif title, the start of the description, then the
-// venue in gray. Long text is cut off with "…" so every card is the same size.
-// The event's own page shows it in full.
+// Same card as the events on zionsvilleindiana.com, kept to four things: the
+// date, a serif title, two lines of the description, and the venue. Long text
+// is cut off with "…" so every card is the same size. Hours and categories are
+// on the event's own page.
 const date = [item.date.weekday && `${item.date.weekday},`, item.date.topLine, item.date.bottomLine]
   .filter(Boolean)
   .join(" ")
   .replace(/\b[A-Z]{3}\b/g, (word) => word[0] + word.slice(1).toLowerCase()); // "SAT, JAN 2" -> "Sat, Jan 2"
-const when = [date, item.recurrence, item.timeLabel].filter(Boolean).join(" · ");
 const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).join(" · ");
 ---
 <li
@@ -25,13 +23,10 @@ const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).
   data-closed={item.closedDates.join(",")}
   data-free={item.isFree ? "yes" : "no"}
 >
-  <p class="event-when">{when}</p>
+  <p class="event-when">{date}</p>
   <h3 class="event-title"><a href={`/calendar/${item.slug}/`}>{item.title}</a></h3>
   {item.description && <p class="event-desc">{item.description}</p>}
   {venue && <p class="event-venue">{venue}</p>}
-  <div class="event-chips">
-    <CategoryChips categories={item.categories} free={item.isFree} />
-  </div>
 </li>
 
 <style>
@@ -108,8 +103,8 @@ const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).
     margin-top: 0.3rem;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
   }
 
@@ -118,14 +113,10 @@ const venue = item.venueParts.map((part) => `${part.text}${part.suffix ?? ""}`).
     font-weight: 500;
     line-height: 1.45;
     color: var(--text-muted);
-    margin-top: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.6rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .event-chips {
-    margin-top: auto;
-    padding-top: 0.75rem;
   }
 </style>
